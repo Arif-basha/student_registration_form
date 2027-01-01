@@ -175,7 +175,7 @@ def remove_uploaded_files(paths):
 
 @app.route("/", methods=["GET", "POST"])
 @app.route("/register", methods=["GET", "POST"])
-@app.route("/submit", methods=["POST"])
+@app.route("/submit", methods=["GET", "POST"])
 def register():
 
     if request.method == "GET":
