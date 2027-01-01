@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <nav class="brand" aria-label="CampusConnect">
+        <span class="brand-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l7.5-4.1V14H21V8L12 3Zm-5.5 8.2V16c0 1.7 2.5 3.5 5.5 3.5s5.5-1.8 5.5-3.5v-4.8L12 15l-5.5-3.8Z"/></svg>
+        </span>
+        <span>Campus<span class="brand-light">Connect</span></span>
+      </nav>
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> ADMISSIONS · 2027 INTAKE</p>
+        <h1>Build your<br><em>future.</em></h1>
+        <p class="hero-text">One thoughtful form. One clear application. Complete your profile and take the next step toward campus life.</p>
+        <div class="progress-orbit" aria-hidden="true">
+          <div class="orbit-ring"><span>01</span></div>
+          <div class="orbit-copy"><strong>Application in progress</strong><small>Estimated time: 4 minutes</small></div>
+        </div>
+      </div>
+      <div class="hero-bottom"><span>Secure student enrollment</span><span>CC / 2027</span></div>
+    </section>
+
+    <section class="form-side">
+      <div class="form-wrap">
+        <div class="topline">
+          <span class="new-registration"><i></i> NEW APPLICATION</span>
+          <span class="required-note"><b>*</b> Required fields</span>
+        </div>
+        <header class="form-header">
+          <div><h2>Student profile</h2><p class="subheading">Complete each section with accurate information.</p></div>
+          <div class="completion-badge"><strong id="completionCount">0%</strong><span>complete</span></div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form id="registrationForm" method="POST" enctype="multipart/form-data">
+          <div class="section-heading"><span>01</span><div><h3>Personal information</h3><p>Tell us a little about yourself</p></div></div>
+          <div class="grid">
+            <label class="field full"><span>Full name <b>*</b></span><input name="full_name" placeholder="Enter your full name" required maxlength="120"></label>
+            <label class="field"><span>Date of birth <b>*</b></span><input type="date" name="dob" required></label>
+            <label class="field"><span>Gender <b>*</b></span><select name="gender" required><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></label>
+            <label class="field"><span>Email address <b>*</b></span><input type="email" name="email" placeholder="you@example.com" required maxlength="150"></label>
+            <label class="field"><span>Phone number <b>*</b></span><input type="tel" name="phone" placeholder="10-digit mobile number" pattern="[0-9+() -]{8,18}" required></label>
+            <label class="field full"><span>Address <b>*</b></span><textarea name="address" rows="2" placeholder="Enter your full address" required></textarea></label>
+          </div>
+
+          <div class="section-heading section-gap"><span>02</span><div><h3>Academic information</h3><p>Your college and course details</p></div></div>
+          <div class="grid">
+            <label class="field full"><span>College / Institution <b>*</b></span>
+              <select name="college" id="college" required>
+                <option value="">Choose your college</option>
+                {% for college in colleges %}<option value="{{ college }}">{{ college }}</option>{% endfor %}
+              </select>
+            </label>
+            <label class="field full hidden" id="otherCollegeWrap"><span>Enter your college name <b>*</b></span><input name="other_college" id="otherCollege" placeholder="Type your college / institution name"></label>
+            <label class="field full"><span>Course applying for <b>*</b></span><input name="course" placeholder="e.g. B.Sc Computer Science" required maxlength="120"></label>
+          </div>
+
+          <div class="section-heading section-gap"><span>03</span><div><h3>Academic documents</h3><p>Upload your 10th and 12th marksheets</p></div></div>
+          <div class="upload-grid">
+            <div class="upload-card">
+              <div class="upload-top"><span class="file-icon">10<sup>th</sup></span><span class="upload-required">REQUIRED</span></div>
+              <h4>10th marksheet</h4><p>Upload your secondary school marksheet</p>
+              <label class="upload-button" for="tenthFile"><span>＋</span> Choose file</label>
+              <input class="file-input" id="tenthFile" name="tenth_marksheet" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required>
+              <div class="file-result" id="tenthResult">No file selected</div>
+              <button class="cancel-file hidden" type="button" id="tenthCancel">Cancel file</button>
+            </div>
+            <div class="upload-card">
+              <div class="upload-top"><span class="file-icon">12<sup>th</sup></span><span class="upload-required">REQUIRED</span></div>
+              <h4>12th marksheet</h4><p>Upload your higher secondary marksheet</p>
+              <label class="upload-button" for="twelfthFile"><span>＋</span> Choose file</label>
+              <input class="file-input" id="twelfthFile" name="twelfth_marksheet" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required>
+              <div class="file-result" id="twelfthResult">No file selected</div>
+              <button class="cancel-file hidden" type="button" id="twelfthCancel">Cancel file</button>
+            </div>
+          </div>
+          <div class="file-rules"><span>ⓘ</span><div><strong>Accepted formats:</strong> PDF, JPG, JPEG, PNG<br><strong>Maximum size:</strong> 10 MB per file.</div></div>
+          <label class="consent"><input type="checkbox" required><span>I confirm that the information provided above is accurate and belongs to me.</span></label>
+          <button class="submit-button" type="submit">Submit registration <span>→</span></button>
+          <p class="form-foot">Please review your details before submitting.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
